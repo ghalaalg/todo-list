@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 const style = {
   wrapper: {
     display: "flex",
@@ -28,17 +30,32 @@ const style = {
 } as const;
 
 function TodoApp() {
+  const [todos, setTodos] = useState<string[]>([]);
+  const [inputValue, setInputValue] = useState("");
   return (
     <div style={style.wrapper}>
       <div style={style.container}>
         <h1>My Todo list</h1>
-        <input type="text" placeholder="Add a new to-do item... " />
-        <button>Add</button>
+        <input
+          type="text"
+          placeholder="Add a new to-do item... "
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
+          style={style.input}
+        />
+        <button
+          style={style.addButton}
+          onClick={() => {
+            setTodos([...todos, inputValue]);
+            setInputValue("");
+          }}
+        >
+          Add
+        </button>
         <ul>
-          {/* unordered list */}
-          <li> item1</li>
-          <li> item2</li>
-          <li> item3 </li>
+          {todos.map((todo, index) => (
+            <li key={index}>{todo}</li>
+          ))}
         </ul>
       </div>
     </div>
