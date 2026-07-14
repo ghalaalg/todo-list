@@ -30,8 +30,24 @@ const style = {
 } as const;
 
 function TodoApp() {
-  const [todos, setTodos] = useState<string[]>([]);
+  const [todos, setTodos] = useState<{ text: string; completed: boolean }[]>(
+    [],
+  );
   const [inputValue, setInputValue] = useState("");
+
+  const toggleComplete = (indexToToggle: number) => {
+    setTodos(
+      todos.map((todo, index) =>
+        index === indexToToggle
+          ? { ...todo, completed: !todo.completed }
+          : todo,
+      ),
+    );
+  };
+
+  const deleteTodo = (indexToDelete: number) => {
+    setTodos(todos.filter((todo, index) => index !== indexToDelete));
+  };
   return (
     <div style={style.wrapper}>
       <div style={style.container}>
@@ -46,15 +62,54 @@ function TodoApp() {
         <button
           style={style.addButton}
           onClick={() => {
-            setTodos([...todos, inputValue]);
+            setTodos([...todos, { text: inputValue, completed: false }]);
             setInputValue("");
           }}
         >
           Add
         </button>
-        <ul>
+        <ul style={{ listStyle: "none", padding: 0 }}>
           {todos.map((todo, index) => (
-            <li key={index}>{todo}</li>
+            <li
+              key={index}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: "8px 0",
+                borderBottom: "1px solid #ddd",
+              }}
+            >
+              <div
+                style={{ display: "flex", alignItems: "center", gap: "8px" }}
+              >
+                <input
+                  type="checkbox"
+                  checked={todo.completed}
+                  onChange={() => toggleComplete(index)}
+                />
+                <span
+                  style={{
+                    textDecoration: todo.completed ? "line-through" : "none",
+                  }}
+                >
+                  {todo.text}
+                </span>
+              </div>
+              <button
+                style={{
+                  padding: "4px 10px",
+                  borderRadius: "6px",
+                  border: "none",
+                  backgroundColor: "#e53935",
+                  color: "#fff",
+                  cursor: "pointer",
+                }}
+                onClick={() => deleteTodo(index)}
+              >
+                Delete
+              </button>
+            </li>
           ))}
         </ul>
       </div>
