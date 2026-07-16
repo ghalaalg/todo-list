@@ -50,6 +50,7 @@ function TodoApp() {
 
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editValue, setEditValue] = useState("");
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
 
   const startEdit = (index: number, currentText: string) => {
     setEditingIndex(index);
@@ -64,6 +65,12 @@ function TodoApp() {
     setTodos(updatedList);
     setEditValue("");
     setEditingIndex(null);
+  };
+  const reorder = (fromIndex: number, toIndex: number) => {
+    const newTodos = [...todos];
+    const [movedItem] = newTodos.splice(fromIndex, 1);
+    newTodos.splice(toIndex, 0, movedItem);
+    setTodos(newTodos);
   };
   return (
     <div style={style.wrapper}>
@@ -89,6 +96,15 @@ function TodoApp() {
           {todos.map((todo, index) => (
             <li
               key={index}
+              draggable
+              onDragStart={() => setDraggedIndex(index)}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={() => {
+                if (draggedIndex !== null) {
+                  reorder(draggedIndex, index);
+                  setDraggedIndex(null);
+                }
+              }}
               style={{
                 display: "flex",
                 justifyContent: "space-between",
@@ -136,32 +152,34 @@ function TodoApp() {
                       {todo.text}
                     </span>
                   </div>
-                  <button
-                    style={{
-                      padding: "4px 10px",
-                      borderRadius: "6px",
-                      border: "none",
-                      backgroundColor: "#3561e5",
-                      color: "#fff",
-                      cursor: "pointer",
-                    }}
-                    onClick={() => startEdit(index, todo.text)}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    style={{
-                      padding: "4px 10px",
-                      borderRadius: "6px",
-                      border: "none",
-                      backgroundColor: "#e53935",
-                      color: "#fff",
-                      cursor: "pointer",
-                    }}
-                    onClick={() => deleteTodo(index)}
-                  >
-                    Delete
-                  </button>
+                  <div style={{ display: "flex", gap: "8px" }}>
+                    <button
+                      style={{
+                        padding: "4px 10px",
+                        borderRadius: "6px",
+                        border: "none",
+                        backgroundColor: "#3561e5",
+                        color: "#fff",
+                        cursor: "pointer",
+                      }}
+                      onClick={() => startEdit(index, todo.text)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      style={{
+                        padding: "4px 10px",
+                        borderRadius: "6px",
+                        border: "none",
+                        backgroundColor: "#e53935",
+                        color: "#fff",
+                        cursor: "pointer",
+                      }}
+                      onClick={() => deleteTodo(index)}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </>
               )}
             </li>
