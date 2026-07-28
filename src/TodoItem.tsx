@@ -34,6 +34,7 @@ function TodoItem({
       onDragOver={onDragOver}
       onDrop={onDrop}
       style={style.listItem}
+      className="todo-row"
     >
       {isEditing ? (
         <>
@@ -42,6 +43,7 @@ function TodoItem({
             value={editValue}
             onChange={(e) => onEditValueChange(e.target.value)}
             style={style.input}
+            className="todo-input"
           />
           <button style={style.addButton} onClick={onSaveEdit}>
             Save
@@ -49,15 +51,18 @@ function TodoItem({
         </>
       ) : (
         <>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <input
               type="checkbox"
               checked={todo.completed}
               onChange={onToggle}
+              style={{ width: "18px", height: "18px", cursor: "pointer" }}
             />
             <span
               style={{
                 textDecoration: todo.completed ? "line-through" : "none",
+                color: todo.completed ? "#9ca3af" : "#111827",
+                fontSize: "15px",
               }}
             >
               {todo.text}
