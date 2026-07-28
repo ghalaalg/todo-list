@@ -49,15 +49,20 @@ function TodoApp() {
   return (
     <div style={style.wrapper}>
       <div style={style.container}>
-        <h1>My To-do list</h1>
-        <TodoInput
-          inputValue={inputValue}
-          onInputChange={setInputValue}
-          onAdd={() => {
-            setTodos([...todos, { text: inputValue, completed: false }]);
-            setInputValue("");
-          }}
-        />
+        <h1 style={style.heading}>My To-do list</h1>
+        <p style={style.subheading}>
+          {todos.filter((t) => !t.completed).length} of {todos.length} remaining
+        </p>
+        <div style={style.inputRow}>
+          <TodoInput
+            inputValue={inputValue}
+            onInputChange={setInputValue}
+            onAdd={() => {
+              setTodos([...todos, { text: inputValue, completed: false }]);
+              setInputValue("");
+            }}
+          />
+        </div>
         <TodoList
           todos={todos}
           editingIndex={editingIndex}
