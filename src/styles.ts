@@ -74,4 +74,27 @@ export const style = {
     fontSize: "13px",
     cursor: "pointer",
   },
+    board: {
+    display: "flex",
+    height: "100vh",
+    width: "100%",
+  },
+  column: {
+    flex: 1,
+    padding: "32px",
+    overflowY: "auto",
+  },
+  activeColumn: {
+    backgroundColor: "#fafafa",
+  },
+  completedColumn: {
+    backgroundColor: "#f3f4f6",
+    borderLeft: "1px solid #e5e7eb",
+  },
+  columnHeading: {
+    fontSize: "20px",
+    fontWeight: 600,
+    color: "#111827",
+    marginBottom: "20px",
+  },
 } as const;
