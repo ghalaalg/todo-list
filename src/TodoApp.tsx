@@ -73,10 +73,12 @@ function TodoApp() {
 
     setLists(updatedLists);
   };
+  const activeLists = lists.filter((list) => !list.completed);
+  const completedLists = lists.filter((list) => list.completed);
 
   return (
-    <div style={style.wrapper}>
-      <div style={style.container}>
+    <div style={style.board}>
+      <div style={{ ...style.column, ...style.activeColumn }}>
         <h1 style={style.heading}>My To-do list</h1>
 
         <div style={style.inputRow}>
@@ -92,59 +94,135 @@ function TodoApp() {
           </button>
         </div>
 
-        {lists.map((list, listIndex) => (
-          <div key={listIndex} style={style.listItem}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <input
-                type="checkbox"
-                checked={list.completed}
-                onChange={() => toggleList(listIndex)}
-              />
-              <h3
-                style={{
-                  textDecoration: list.completed ? "line-through" : "none",
-                  margin: 0,
-                }}
+        <h2 style={style.columnHeading}>Active</h2>
+        {activeLists.map((list) => {
+          const listIndex = lists.indexOf(list);
+          return (
+            <div key={listIndex} style={style.listItem}>
+              <div
+                style={{ display: "flex", alignItems: "center", gap: "8px" }}
               >
-                {list.name}
-              </h3>
-              <button onClick={() => deleteList(listIndex)}>Delete List</button>
+                <input
+                  type="checkbox"
+                  checked={list.completed}
+                  onChange={() => toggleList(listIndex)}
+                />
+                <h3
+                  style={{
+                    textDecoration: list.completed ? "line-through" : "none",
+                    margin: 0,
+                  }}
+                >
+                  {list.name}
+                </h3>
+                <button onClick={() => deleteList(listIndex)}>
+                  Delete List
+                </button>
+              </div>
+
+              <ul>
+                {list.items.map((item, itemIndex) => (
+                  <li key={itemIndex}>
+                    <input
+                      type="checkbox"
+                      checked={item.completed}
+                      onChange={() => toggleItem(listIndex, itemIndex)}
+                    />
+                    <span
+                      style={{
+                        textDecoration: item.completed
+                          ? "line-through"
+                          : "none",
+                      }}
+                    >
+                      {item.text}
+                    </span>
+                    <button onClick={() => deleteItem(listIndex, itemIndex)}>
+                      Delete
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              <input
+                type="text"
+                placeholder="New item..."
+                value={itemInputs[listIndex] || ""}
+                onChange={(e) =>
+                  setItemInputs({ ...itemInputs, [listIndex]: e.target.value })
+                }
+                style={style.input}
+              />
+              <button onClick={() => addItemToList(listIndex)}>Add Item</button>
             </div>
+          );
+        })}
+      </div>
 
-            <ul>
-              {list.items.map((item, itemIndex) => (
-                <li key={itemIndex}>
-                  <input
-                    type="checkbox"
-                    checked={item.completed}
-                    onChange={() => toggleItem(listIndex, itemIndex)}
-                  />
-                  <span
-                    style={{
-                      textDecoration: item.completed ? "line-through" : "none",
-                    }}
-                  >
-                    {item.text}
-                  </span>
-                  <button onClick={() => deleteItem(listIndex, itemIndex)}>
-                    Delete
-                  </button>
-                </li>
-              ))}
-            </ul>
+      <div style={{ ...style.column, ...style.completedColumn }}>
+        <h2 style={style.columnHeading}>Completed</h2>
+        {completedLists.map((list) => {
+          const listIndex = lists.indexOf(list);
+          return (
+            <div key={listIndex} style={style.listItem}>
+              <div
+                style={{ display: "flex", alignItems: "center", gap: "8px" }}
+              >
+                <input
+                  type="checkbox"
+                  checked={list.completed}
+                  onChange={() => toggleList(listIndex)}
+                />
+                <h3
+                  style={{
+                    textDecoration: list.completed ? "line-through" : "none",
+                    margin: 0,
+                  }}
+                >
+                  {list.name}
+                </h3>
+                <button onClick={() => deleteList(listIndex)}>
+                  Delete List
+                </button>
+              </div>
 
-            <input
-              type="text"
-              placeholder="New item..."
-              value={itemInputs[listIndex] || ""}
-              onChange={(e) =>
-                setItemInputs({ ...itemInputs, [listIndex]: e.target.value })
-              }
-              style={style.input}
-            />
-            <button onClick={() => addItemToList(listIndex)}>Add Item</button>
-          </div>
-        ))}
+              <ul>
+                {list.items.map((item, itemIndex) => (
+                  <li key={itemIndex}>
+                    <input
+                      type="checkbox"
+                      checked={item.completed}
+                      onChange={() => toggleItem(listIndex, itemIndex)}
+                    />
+                    <span
+                      style={{
+                        textDecoration: item.completed
+                          ? "line-through"
+                          : "none",
+                      }}
+                    >
+                      {item.text}
+                    </span>
+                    <button onClick={() => deleteItem(listIndex, itemIndex)}>
+                      Delete
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              <input
+                type="text"
+                placeholder="New item..."
+                value={itemInputs[listIndex] || ""}
+                onChange={(e) =>
+                  setItemInputs({ ...itemInputs, [listIndex]: e.target.value })
+                }
+                style={style.input}
+              />
+              <button onClick={() => addItemToList(listIndex)}>Add Item</button>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
