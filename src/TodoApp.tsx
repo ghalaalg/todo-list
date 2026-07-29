@@ -1,86 +1,150 @@
 import { useState } from "react";
 import { style } from "./styles";
-import TodoInput from "./TodoInput";
-import TodoList from "./TodoList";
+import type { TodoListType } from "./types";
 
 function TodoApp() {
-  const [todos, setTodos] = useState<{ text: string; completed: boolean }[]>(
-    [],
-  );
+  const [lists, setLists] = useState<TodoListType[]>([]);
 
-  const [inputValue, setInputValue] = useState("");
+  const [listNameInput, setListNameInput] = useState("");
+  const [itemInputs, setItemInputs] = useState<Record<number, string>>({});
 
-  const toggleComplete = (indexToToggle: number) => {
-    const completeedList = todos.map((todo, index) =>
-      index === indexToToggle ? { ...todo, completed: !todo.completed } : todo,
+  const addList = () => {
+    if (listNameInput.trim() === "") return;
+
+    setLists([...lists, { name: listNameInput, items: [], completed: false }]);
+    setListNameInput("");
+  };
+  const addItemToList = (listIndex: number) => {
+    const text = itemInputs[listIndex] || "";
+    if (text.trim() === "") return;
+
+    const updatedLists = lists.map((list, index) =>
+      index === listIndex
+        ? { ...list, items: [...list.items, { text, completed: false }] }
+        : list,
     );
 
-    setTodos(completeedList);
+    setLists(updatedLists);
+    setItemInputs({ ...itemInputs, [listIndex]: "" });
+  };
+  const toggleList = (listIndex: number) => {
+    const updatedLists = lists.map((list, index) => {
+      if (index !== listIndex) return list;
+
+      const newCompleted = !list.completed;
+      const updatedItems = list.items.map((item) => ({
+        ...item,
+        completed: newCompleted,
+      }));
+
+      return { ...list, completed: newCompleted, items: updatedItems };
+    });
+
+    setLists(updatedLists);
   };
 
-  const deleteTodo = (indexToDelete: number) => {
-    setTodos(todos.filter((todo, index) => index !== indexToDelete));
+  const toggleItem = (listIndex: number, itemIndex: number) => {
+    const updatedLists = lists.map((list, lIndex) => {
+      if (lIndex !== listIndex) return list;
+
+      const updatedItems = list.items.map((item, iIndex) =>
+        iIndex === itemIndex ? { ...item, completed: !item.completed } : item,
+      );
+      const allItemsCompleted =
+        updatedItems.length > 0 && updatedItems.every((item) => item.completed);
+
+      return { ...list, items: updatedItems, completed: allItemsCompleted };
+    });
+    setLists(updatedLists);
+  };
+  const deleteList = (listIndex: number) => {
+    setLists(lists.filter((list, index) => index !== listIndex));
+  };
+  const deleteItem = (listIndex: number, itemIndex: number) => {
+    const updatedLists = lists.map((list, lIndex) => {
+      if (lIndex !== listIndex) return list;
+
+      const updatedItems = list.items.filter(
+        (item, iIndex) => iIndex !== itemIndex,
+      );
+
+      return { ...list, items: updatedItems };
+    });
+
+    setLists(updatedLists);
   };
 
-  const [editingIndex, setEditingIndex] = useState<number | null>(null);
-  const [editValue, setEditValue] = useState("");
-  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
-
-  const startEdit = (index: number, currentText: string) => {
-    setEditingIndex(index);
-    setEditValue(currentText);
-  };
-
-  const saveEdit = (indexToSave: number) => {
-    const updatedList = todos.map((todo, index) =>
-      index === indexToSave ? { ...todo, text: editValue } : todo,
-    );
-
-    setTodos(updatedList);
-    setEditValue("");
-    setEditingIndex(null);
-  };
-  const reorder = (fromIndex: number, toIndex: number) => {
-    const newTodos = [...todos];
-    const [movedItem] = newTodos.splice(fromIndex, 1);
-    newTodos.splice(toIndex, 0, movedItem);
-    setTodos(newTodos);
-  };
   return (
     <div style={style.wrapper}>
       <div style={style.container}>
         <h1 style={style.heading}>My To-do list</h1>
-        <p style={style.subheading}>
-          {todos.filter((t) => !t.completed).length} of {todos.length} remaining
-        </p>
+
         <div style={style.inputRow}>
-          <TodoInput
-            inputValue={inputValue}
-            onInputChange={setInputValue}
-            onAdd={() => {
-              setTodos([...todos, { text: inputValue, completed: false }]);
-              setInputValue("");
-            }}
+          <input
+            type="text"
+            placeholder="New list name..."
+            value={listNameInput}
+            onChange={(e) => setListNameInput(e.target.value)}
+            style={style.input}
           />
+          <button style={style.addButton} onClick={addList}>
+            Add List
+          </button>
         </div>
-        <TodoList
-          todos={todos}
-          editingIndex={editingIndex}
-          editValue={editValue}
-          onEditValueChange={setEditValue}
-          onToggle={toggleComplete}
-          onStartEdit={startEdit}
-          onSaveEdit={saveEdit}
-          onDelete={deleteTodo}
-          onDragStart={setDraggedIndex}
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(index) => {
-            if (draggedIndex !== null) {
-              reorder(draggedIndex, index);
-              setDraggedIndex(null);
-            }
-          }}
-        />
+
+        {lists.map((list, listIndex) => (
+          <div key={listIndex} style={style.listItem}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <input
+                type="checkbox"
+                checked={list.completed}
+                onChange={() => toggleList(listIndex)}
+              />
+              <h3
+                style={{
+                  textDecoration: list.completed ? "line-through" : "none",
+                  margin: 0,
+                }}
+              >
+                {list.name}
+              </h3>
+              <button onClick={() => deleteList(listIndex)}>Delete List</button>
+            </div>
+
+            <ul>
+              {list.items.map((item, itemIndex) => (
+                <li key={itemIndex}>
+                  <input
+                    type="checkbox"
+                    checked={item.completed}
+                    onChange={() => toggleItem(listIndex, itemIndex)}
+                  />
+                  <span
+                    style={{
+                      textDecoration: item.completed ? "line-through" : "none",
+                    }}
+                  >
+                    {item.text}
+                  </span>
+                  <button onClick={() => deleteItem(listIndex, itemIndex)}>
+                    Delete
+                  </button>
+                </li>
+              ))}
+            </ul>
+
+            <input
+              type="text"
+              placeholder="New item..."
+              value={itemInputs[listIndex] || ""}
+              onChange={(e) =>
+                setItemInputs({ ...itemInputs, [listIndex]: e.target.value })
+              }
+              style={style.input}
+            />
+            <button onClick={() => addItemToList(listIndex)}>Add Item</button>
+          </div>
+        ))}
       </div>
     </div>
   );

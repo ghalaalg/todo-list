@@ -109,3 +109,45 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: #fafafa;
+}
+
+.todo-input:focus {
+  outline: none;
+  border-color: #6366f1 !important;
+}
+
+.add-btn:hover {
+  background-color: #4f46e5 !important;
+  transform: translateY(-1px);
+}
+
+.edit-btn:hover {
+  background-color: #eef2ff !important;
+}
+
+.delete-btn:hover {
+  background-color: #fef2f2 !important;
+}
+
+.todo-row {
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.todo-row:hover {
+  background-color: #f9fafb;
+}
+
+.todo-row.dragging {
+  opacity: 0.4;
+}
+
+button {
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
