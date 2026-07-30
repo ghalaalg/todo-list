@@ -1,9 +1,17 @@
 import { useState } from "react";
 import { style } from "./styles";
 import type { TodoListType } from "./types";
-
+import { X, Plus, ListTodo } from "lucide-react";
 function TodoApp() {
   const [lists, setLists] = useState<TodoListType[]>([]);
+  const listColors = [
+    "#6366f1",
+    "#ec4899",
+    "#f59e0b",
+    "#10b981",
+    "#3b82f6",
+    "#8b5cf6",
+  ];
 
   const [listNameInput, setListNameInput] = useState("");
   const [itemInputs, setItemInputs] = useState<Record<number, string>>({});
@@ -88,20 +96,47 @@ function TodoApp() {
             value={listNameInput}
             onChange={(e) => setListNameInput(e.target.value)}
             style={style.input}
+            className="text-input"
           />
-          <button style={style.addButton} onClick={addList}>
+          <button
+            style={style.addButton}
+            onClick={addList}
+            className="primary-btn"
+          >
             Add List
           </button>
         </div>
+        {lists.length === 0 && (
+          <div className="empty-board">
+            <ListTodo size={48} />
+            <p>No lists yet — create one above to get started</p>
+          </div>
+        )}
 
         <h2 style={style.columnHeading}>Active</h2>
         {activeLists.map((list) => {
           const listIndex = lists.indexOf(list);
+          const accentColor = listColors[listIndex % listColors.length];
+          const completedCount = list.items.filter(
+            (item) => item.completed,
+          ).length;
+          const progressPercent =
+            list.items.length === 0
+              ? 0
+              : (completedCount / list.items.length) * 100;
+
           return (
-            <div key={listIndex} style={style.listItem}>
-              <div
-                style={{ display: "flex", alignItems: "center", gap: "8px" }}
-              >
+            <div
+              key={listIndex}
+              style={
+                {
+                  ...style.listItem,
+                  "--list-accent": accentColor,
+                } as React.CSSProperties
+              }
+              className={`list-card ${list.completed ? "completed" : ""}`}
+            >
+              <div style={style.listHeader}>
                 <input
                   type="checkbox"
                   checked={list.completed}
@@ -111,18 +146,41 @@ function TodoApp() {
                   style={{
                     textDecoration: list.completed ? "line-through" : "none",
                     margin: 0,
+                    flex: 1,
                   }}
                 >
                   {list.name}
                 </h3>
-                <button onClick={() => deleteList(listIndex)}>
-                  Delete List
+                <button
+                  onClick={() => deleteList(listIndex)}
+                  className="icon-btn"
+                >
+                  <X size={16} />
                 </button>
               </div>
 
               <ul>
+                {list.items.length > 0 && (
+                  <div className="progress-track">
+                    <div
+                      className="progress-fill"
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
+                )}
+                {list.items.length === 0 && (
+                  <p
+                    style={{
+                      color: "#8a8a8a",
+                      fontSize: "13px",
+                      fontStyle: "italic",
+                    }}
+                  >
+                    No items yet
+                  </p>
+                )}
                 {list.items.map((item, itemIndex) => (
-                  <li key={itemIndex}>
+                  <li key={itemIndex} style={style.itemRow}>
                     <input
                       type="checkbox"
                       checked={item.completed}
@@ -133,12 +191,16 @@ function TodoApp() {
                         textDecoration: item.completed
                           ? "line-through"
                           : "none",
+                        flex: 1,
                       }}
                     >
                       {item.text}
                     </span>
-                    <button onClick={() => deleteItem(listIndex, itemIndex)}>
-                      Delete
+                    <button
+                      onClick={() => deleteItem(listIndex, itemIndex)}
+                      className="icon-btn"
+                    >
+                      <X size={16} />
                     </button>
                   </li>
                 ))}
@@ -152,8 +214,14 @@ function TodoApp() {
                   setItemInputs({ ...itemInputs, [listIndex]: e.target.value })
                 }
                 style={style.input}
+                className="text-input"
               />
-              <button onClick={() => addItemToList(listIndex)}>Add Item</button>
+              <button
+                onClick={() => addItemToList(listIndex)}
+                className="primary-btn"
+              >
+                Add Item
+              </button>
             </div>
           );
         })}
@@ -163,11 +231,26 @@ function TodoApp() {
         <h2 style={style.columnHeading}>Completed</h2>
         {completedLists.map((list) => {
           const listIndex = lists.indexOf(list);
+          const accentColor = listColors[listIndex % listColors.length];
+          const completedCount = list.items.filter(
+            (item) => item.completed,
+          ).length;
+          const progressPercent =
+            list.items.length === 0
+              ? 0
+              : (completedCount / list.items.length) * 100;
           return (
-            <div key={listIndex} style={style.listItem}>
-              <div
-                style={{ display: "flex", alignItems: "center", gap: "8px" }}
-              >
+            <div
+              key={listIndex}
+              style={
+                {
+                  ...style.listItem,
+                  "--list-accent": accentColor,
+                } as React.CSSProperties
+              }
+              className={`list-card ${list.completed ? "completed" : ""}`}
+            >
+              <div style={style.listHeader}>
                 <input
                   type="checkbox"
                   checked={list.completed}
@@ -177,18 +260,34 @@ function TodoApp() {
                   style={{
                     textDecoration: list.completed ? "line-through" : "none",
                     margin: 0,
+                    flex: 1,
                   }}
                 >
                   {list.name}
                 </h3>
-                <button onClick={() => deleteList(listIndex)}>
-                  Delete List
+                <button
+                  onClick={() => deleteList(listIndex)}
+                  className="icon-btn"
+                >
+                  <X size={16} />
                 </button>
               </div>
 
               <ul>
+                {list.items.length === 0 && (
+                  <p
+                    style={{
+                      color: "#8a8a8a",
+                      fontSize: "13px",
+                      fontStyle: "italic",
+                    }}
+                  >
+                    No items yet
+                  </p>
+                )}
                 {list.items.map((item, itemIndex) => (
-                  <li key={itemIndex}>
+                  <li key={itemIndex} style={style.itemRow}>
+                    {" "}
                     <input
                       type="checkbox"
                       checked={item.completed}
@@ -199,12 +298,16 @@ function TodoApp() {
                         textDecoration: item.completed
                           ? "line-through"
                           : "none",
+                        flex: 1,
                       }}
                     >
                       {item.text}
                     </span>
-                    <button onClick={() => deleteItem(listIndex, itemIndex)}>
-                      Delete
+                    <button
+                      onClick={() => deleteItem(listIndex, itemIndex)}
+                      className="icon-btn"
+                    >
+                      <X size={16} />
                     </button>
                   </li>
                 ))}
@@ -218,8 +321,14 @@ function TodoApp() {
                   setItemInputs({ ...itemInputs, [listIndex]: e.target.value })
                 }
                 style={style.input}
+                className="text-input"
               />
-              <button onClick={() => addItemToList(listIndex)}>Add Item</button>
+              <button
+                onClick={() => addItemToList(listIndex)}
+                className="primary-btn"
+              >
+                Add Item
+              </button>
             </div>
           );
         })}

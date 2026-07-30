@@ -26,6 +26,8 @@ export const style = {
     display: "flex",
     gap: "12px",
     marginBottom: "32px",
+      alignItems: "center",
+
   },
   input: {
     flex: 1,
@@ -45,17 +47,27 @@ export const style = {
     fontWeight: 500,
     cursor: "pointer",
   },
-  listItem: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: "16px",
-    borderRadius: "10px",
-    backgroundColor: "#fff",
-    border: "1px solid #f0f0f0",
-    marginBottom: "8px",
-    cursor: "grab",
-  },
+ listItem: {
+  padding: "20px",
+  marginBottom: "12px",
+},
+listHeader: {
+  display: "flex",
+  alignItems: "center",
+  gap: "10px",
+  marginBottom: "12px",
+},
+itemRow: {
+  display: "flex",
+  alignItems: "center",
+  gap: "10px",
+  padding: "6px 0",
+},
+addItemRow: {
+  display: "flex",
+  gap: "8px",
+  marginTop: "12px",
+},
   editButton: {
     padding: "6px 14px",
     borderRadius: "8px",
