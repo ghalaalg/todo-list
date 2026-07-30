@@ -7,4 +7,5 @@ export type TodoListType = {
   name: string;
   items: TodoItemType[];
   completed: boolean;
+  collapsed: boolean;
 };
