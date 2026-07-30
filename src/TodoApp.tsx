@@ -15,6 +15,35 @@ function TodoApp() {
 
   const [listNameInput, setListNameInput] = useState("");
   const [itemInputs, setItemInputs] = useState<Record<number, string>>({});
+  const [draggedListIndex, setDraggedListIndex] = useState<number | null>(null);
+  const [draggedItem, setDraggedItem] = useState<{
+    listIndex: number;
+    itemIndex: number;
+  } | null>(null);
+
+  const reorderLists = (fromIndex: number, toIndex: number) => {
+    const newLists = [...lists];
+    const [movedList] = newLists.splice(fromIndex, 1);
+    newLists.splice(toIndex, 0, movedList);
+    setLists(newLists);
+  };
+  const reorderItems = (
+    listIndex: number,
+    fromItemIndex: number,
+    toItemIndex: number,
+  ) => {
+    const updatedLists = lists.map((list, index) => {
+      if (index !== listIndex) return list;
+
+      const newItems = [...list.items];
+      const [movedItem] = newItems.splice(fromItemIndex, 1);
+      newItems.splice(toItemIndex, 0, movedItem);
+
+      return { ...list, items: newItems };
+    });
+
+    setLists(updatedLists);
+  };
 
   const addList = () => {
     if (listNameInput.trim() === "") return;
@@ -78,6 +107,7 @@ function TodoApp() {
   const deleteList = (listIndex: number) => {
     setLists(lists.filter((list, index) => index !== listIndex));
   };
+
   const deleteItem = (listIndex: number, itemIndex: number) => {
     const updatedLists = lists.map((list, lIndex) => {
       if (lIndex !== listIndex) return list;
@@ -138,6 +168,15 @@ function TodoApp() {
           return (
             <div
               key={listIndex}
+              draggable
+              onDragStart={() => setDraggedListIndex(listIndex)}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={() => {
+                if (draggedListIndex !== null) {
+                  reorderLists(draggedListIndex, listIndex);
+                  setDraggedListIndex(null);
+                }
+              }}
               style={
                 {
                   ...style.listItem,
@@ -206,7 +245,29 @@ function TodoApp() {
                       </p>
                     )}
                     {list.items.map((item, itemIndex) => (
-                      <li key={itemIndex} style={style.itemRow}>
+                      <li
+                        key={itemIndex}
+                        style={style.itemRow}
+                        draggable
+                        onDragStart={() =>
+                          setDraggedItem({ listIndex, itemIndex })
+                        }
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                          e.stopPropagation();
+                          if (
+                            draggedItem !== null &&
+                            draggedItem.listIndex === listIndex
+                          ) {
+                            reorderItems(
+                              listIndex,
+                              draggedItem.itemIndex,
+                              itemIndex,
+                            );
+                            setDraggedItem(null);
+                          }
+                        }}
+                      >
                         <input
                           type="checkbox"
                           checked={item.completed}
@@ -273,6 +334,15 @@ function TodoApp() {
           return (
             <div
               key={listIndex}
+              draggable
+              onDragStart={() => setDraggedListIndex(listIndex)}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={() => {
+                if (draggedListIndex !== null) {
+                  reorderLists(draggedListIndex, listIndex);
+                  setDraggedListIndex(null);
+                }
+              }}
               style={
                 {
                   ...style.listItem,
@@ -333,7 +403,29 @@ function TodoApp() {
                       </p>
                     )}
                     {list.items.map((item, itemIndex) => (
-                      <li key={itemIndex} style={style.itemRow}>
+                      <li
+                        key={itemIndex}
+                        style={style.itemRow}
+                        draggable
+                        onDragStart={() =>
+                          setDraggedItem({ listIndex, itemIndex })
+                        }
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                          e.stopPropagation();
+                          if (
+                            draggedItem !== null &&
+                            draggedItem.listIndex === listIndex
+                          ) {
+                            reorderItems(
+                              listIndex,
+                              draggedItem.itemIndex,
+                              itemIndex,
+                            );
+                            setDraggedItem(null);
+                          }
+                        }}
+                      >
                         {" "}
                         <input
                           type="checkbox"
