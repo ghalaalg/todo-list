@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { style } from "./styles";
 import type { TodoListType } from "./types";
-import { X, Plus, ListTodo } from "lucide-react";
+import { X, ListTodo, ChevronDown, ChevronRight } from "lucide-react";
 function TodoApp() {
   const [lists, setLists] = useState<TodoListType[]>([]);
   const listColors = [
@@ -19,7 +19,10 @@ function TodoApp() {
   const addList = () => {
     if (listNameInput.trim() === "") return;
 
-    setLists([...lists, { name: listNameInput, items: [], completed: false }]);
+    setLists([
+      ...lists,
+      { name: listNameInput, items: [], completed: false, collapsed: false },
+    ]);
     setListNameInput("");
   };
   const addItemToList = (listIndex: number) => {
@@ -63,6 +66,13 @@ function TodoApp() {
 
       return { ...list, items: updatedItems, completed: allItemsCompleted };
     });
+    setLists(updatedLists);
+  };
+  const toggleCollapse = (listIndex: number) => {
+    const updatedLists = lists.map((list, index) =>
+      index === listIndex ? { ...list, collapsed: !list.collapsed } : list,
+    );
+
     setLists(updatedLists);
   };
   const deleteList = (listIndex: number) => {
@@ -136,11 +146,23 @@ function TodoApp() {
               }
               className={`list-card ${list.completed ? "completed" : ""}`}
             >
-              <div style={style.listHeader}>
+              <div
+                style={style.listHeader}
+                onClick={() => toggleCollapse(listIndex)}
+              >
+                {list.collapsed ? (
+                  <ChevronRight size={16} />
+                ) : (
+                  <ChevronDown size={16} />
+                )}
+
                 <input
                   type="checkbox"
                   checked={list.completed}
-                  onChange={() => toggleList(listIndex)}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    toggleList(listIndex);
+                  }}
                 />
                 <h3
                   style={{
@@ -152,76 +174,85 @@ function TodoApp() {
                   {list.name}
                 </h3>
                 <button
-                  onClick={() => deleteList(listIndex)}
+                  onClick={() => {
+                    e.stopPropagation();
+                    deleteList(listIndex);
+                  }}
                   className="icon-btn"
                 >
                   <X size={16} />
                 </button>
               </div>
+              {!list.collapsed && (
+                <>
+                  <ul>
+                    {list.items.length > 0 && (
+                      <div className="progress-track">
+                        <div
+                          className="progress-fill"
+                          style={{ width: `${progressPercent}%` }}
+                        />
+                      </div>
+                    )}
+                    {list.items.length === 0 && (
+                      <p
+                        style={{
+                          color: "#8a8a8a",
+                          fontSize: "13px",
+                          fontStyle: "italic",
+                        }}
+                      >
+                        No items yet
+                      </p>
+                    )}
+                    {list.items.map((item, itemIndex) => (
+                      <li key={itemIndex} style={style.itemRow}>
+                        <input
+                          type="checkbox"
+                          checked={item.completed}
+                          onChange={() => toggleItem(listIndex, itemIndex)}
+                        />
+                        <span
+                          style={{
+                            textDecoration: item.completed
+                              ? "line-through"
+                              : "none",
+                            flex: 1,
+                          }}
+                        >
+                          {item.text}
+                        </span>
+                        <button
+                          onClick={() => deleteItem(listIndex, itemIndex)}
+                          className="icon-btn"
+                        >
+                          <X size={16} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
 
-              <ul>
-                {list.items.length > 0 && (
-                  <div className="progress-track">
-                    <div
-                      className="progress-fill"
-                      style={{ width: `${progressPercent}%` }}
-                    />
-                  </div>
-                )}
-                {list.items.length === 0 && (
-                  <p
-                    style={{
-                      color: "#8a8a8a",
-                      fontSize: "13px",
-                      fontStyle: "italic",
-                    }}
+                  <input
+                    type="text"
+                    placeholder="New item..."
+                    value={itemInputs[listIndex] || ""}
+                    onChange={(e) =>
+                      setItemInputs({
+                        ...itemInputs,
+                        [listIndex]: e.target.value,
+                      })
+                    }
+                    style={style.input}
+                    className="text-input"
+                  />
+                  <button
+                    onClick={() => addItemToList(listIndex)}
+                    className="primary-btn"
                   >
-                    No items yet
-                  </p>
-                )}
-                {list.items.map((item, itemIndex) => (
-                  <li key={itemIndex} style={style.itemRow}>
-                    <input
-                      type="checkbox"
-                      checked={item.completed}
-                      onChange={() => toggleItem(listIndex, itemIndex)}
-                    />
-                    <span
-                      style={{
-                        textDecoration: item.completed
-                          ? "line-through"
-                          : "none",
-                        flex: 1,
-                      }}
-                    >
-                      {item.text}
-                    </span>
-                    <button
-                      onClick={() => deleteItem(listIndex, itemIndex)}
-                      className="icon-btn"
-                    >
-                      <X size={16} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-
-              <input
-                type="text"
-                placeholder="New item..."
-                value={itemInputs[listIndex] || ""}
-                onChange={(e) =>
-                  setItemInputs({ ...itemInputs, [listIndex]: e.target.value })
-                }
-                style={style.input}
-                className="text-input"
-              />
-              <button
-                onClick={() => addItemToList(listIndex)}
-                className="primary-btn"
-              >
-                Add Item
-              </button>
+                    Add Item
+                  </button>
+                </>
+              )}
             </div>
           );
         })}
@@ -250,11 +281,23 @@ function TodoApp() {
               }
               className={`list-card ${list.completed ? "completed" : ""}`}
             >
-              <div style={style.listHeader}>
+              <div
+                style={style.listHeader}
+                onClick={() => toggleCollapse(listIndex)}
+              >
+                {list.collapsed ? (
+                  <ChevronRight size={16} />
+                ) : (
+                  <ChevronDown size={16} />
+                )}
+
                 <input
                   type="checkbox"
                   checked={list.completed}
-                  onChange={() => toggleList(listIndex)}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    toggleList(listIndex);
+                  }}
                 />
                 <h3
                   style={{
@@ -266,69 +309,78 @@ function TodoApp() {
                   {list.name}
                 </h3>
                 <button
-                  onClick={() => deleteList(listIndex)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    deleteList(listIndex);
+                  }}
                   className="icon-btn"
                 >
                   <X size={16} />
                 </button>
               </div>
+              {!list.collapsed && (
+                <>
+                  <ul>
+                    {list.items.length === 0 && (
+                      <p
+                        style={{
+                          color: "#8a8a8a",
+                          fontSize: "13px",
+                          fontStyle: "italic",
+                        }}
+                      >
+                        No items yet
+                      </p>
+                    )}
+                    {list.items.map((item, itemIndex) => (
+                      <li key={itemIndex} style={style.itemRow}>
+                        {" "}
+                        <input
+                          type="checkbox"
+                          checked={item.completed}
+                          onChange={() => toggleItem(listIndex, itemIndex)}
+                        />
+                        <span
+                          style={{
+                            textDecoration: item.completed
+                              ? "line-through"
+                              : "none",
+                            flex: 1,
+                          }}
+                        >
+                          {item.text}
+                        </span>
+                        <button
+                          onClick={() => deleteItem(listIndex, itemIndex)}
+                          className="icon-btn"
+                        >
+                          <X size={16} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
 
-              <ul>
-                {list.items.length === 0 && (
-                  <p
-                    style={{
-                      color: "#8a8a8a",
-                      fontSize: "13px",
-                      fontStyle: "italic",
-                    }}
+                  <input
+                    type="text"
+                    placeholder="New item..."
+                    value={itemInputs[listIndex] || ""}
+                    onChange={(e) =>
+                      setItemInputs({
+                        ...itemInputs,
+                        [listIndex]: e.target.value,
+                      })
+                    }
+                    style={style.input}
+                    className="text-input"
+                  />
+                  <button
+                    onClick={() => addItemToList(listIndex)}
+                    className="primary-btn"
                   >
-                    No items yet
-                  </p>
-                )}
-                {list.items.map((item, itemIndex) => (
-                  <li key={itemIndex} style={style.itemRow}>
-                    {" "}
-                    <input
-                      type="checkbox"
-                      checked={item.completed}
-                      onChange={() => toggleItem(listIndex, itemIndex)}
-                    />
-                    <span
-                      style={{
-                        textDecoration: item.completed
-                          ? "line-through"
-                          : "none",
-                        flex: 1,
-                      }}
-                    >
-                      {item.text}
-                    </span>
-                    <button
-                      onClick={() => deleteItem(listIndex, itemIndex)}
-                      className="icon-btn"
-                    >
-                      <X size={16} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-
-              <input
-                type="text"
-                placeholder="New item..."
-                value={itemInputs[listIndex] || ""}
-                onChange={(e) =>
-                  setItemInputs({ ...itemInputs, [listIndex]: e.target.value })
-                }
-                style={style.input}
-                className="text-input"
-              />
-              <button
-                onClick={() => addItemToList(listIndex)}
-                className="primary-btn"
-              >
-                Add Item
-              </button>
+                    Add Item
+                  </button>
+                </>
+              )}
             </div>
           );
         })}
